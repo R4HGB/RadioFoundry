@@ -61,8 +61,18 @@
 #define CAL_FM_I_VHF		0x179u
 #define CAL_FM_Q_UHF		0x180u
 #define CAL_FM_Q_VHF		0x189u
-#define FM_MIC_GAIN		7	// the other HR_C6000 radios' value (unverified here)
+#define FM_MIC_GAIN		6	// the other HR_C6000 radios' value (unverified here)
+static volatile int8_t mic_offset_db;
+void md9600_c6000_mic_gain(int8_t db)
+{
+        mic_offset_db = db;
+}
 
+static uint8_t calc_mic_gain(uint8_t base)
+{
+        int v = (int)base + (int)mic_offset_db;
+        return (uint8_t)(v < 0 ? 0 : v > 31 ? 31 : v);
+}
 // The configuration port on PE2-PE5 and the voice port on SPI1 (PB3-PB5, chip select PD7): mode 2 at PCLK2 / 16 =
 // 4.5 MHz, the other HR_C6000 radios' rate (unverified on this radio)
 static const stm32_hrc_bus_cfg_t modem_cfg = {
@@ -208,7 +218,7 @@ void md9600_c6000_fm_tx(uint32_t hz, bool wide)
 		.mod2 = cal_gain(CAL_FM_I_UHF, CAL_FM_I_VHF, hz),
 		.mod1 = cal_gain(CAL_FM_Q_UHF, CAL_FM_Q_VHF, hz),
 		.ref_offset = off,
-		.mic_gain = FM_MIC_GAIN,
+		cal_gain(CAL_DMR_Q_UHF, CAL_DMR_Q_VHF, hz), calc_mic_gain(DMR_MIC_GAIN)));
 	};
 	fm_tx = true;
 #if MD9600_TX_SIG
