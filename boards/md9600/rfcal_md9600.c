@@ -17,16 +17,13 @@ static const md9600_cal_row_t pa_row[MD9600_FACTORY_PA_ROWS] = {
 // jumps to about 10 W there). Above, the output moves with frequency as the factory rows do: 25 W lies between the
 // rows by the watts they gave, the top level a fixed step over the top row
 typedef struct {
-	uint16_t low[3];			// 100 mW (UHF) or 250 mW (VHF), 1 W, 5 W
-	uint16_t row_dw[MD9600_FACTORY_PA_ROWS];	// what the factory rows gave, tenths of a watt
-	uint16_t mid_dw;			// level 3: 25 W
-	uint16_t top_step;			// level 4 over the top row
-	uint16_t floor;				// the drive where the output reaches zero
+        uint16_t levels[MD9600_POWER_LEVELS];   // 100 mW, 1 W, 5 W, 10 W, 25 W, 50 W
+        uint16_t floor;                         // the drive where the output reaches zero
 } pa_band_t;
 
 static const pa_band_t pa_band[2] = {
-	[MD9600_UHF] = { { 456, 509, 680 }, { 92, 131, 242, 394 }, 250, 337, 440 },
-	[MD9600_VHF] = { { 880, 892, 947 }, { 101, 183, 266, 493 }, 250, 45, 870 },
+        [MD9600_UHF] = { { 250, 350, 490, 640, 1000, 1550 }, 180 },
+        [MD9600_VHF] = { { 750, 774, 908, 960, 1200, 1550 }, 680 },
 };
 
 // The calibration points of a band: UHF 9 from 400 MHz in 10 MHz steps, VHF 5 from 136 MHz in 9.5 MHz steps
@@ -106,39 +103,12 @@ bool md9600_cal_pa_row(uint32_t hz, uint8_t row, uint16_t *dac)
 
 bool md9600_cal_apc(uint32_t hz, uint8_t power, uint16_t *dac)
 {
-	uint8_t band = band_of_hz(hz);
-	const pa_band_t *b = &pa_band[band];
-	uint16_t row[MD9600_FACTORY_PA_ROWS], lv[MD9600_POWER_LEVELS];
-	if (power >= MD9600_POWER_LEVELS) {
-		return false;
-	}
-	for (uint8_t r = 0; r < MD9600_FACTORY_PA_ROWS; r++) {
-		if (!md9600_cal_pa_row(hz, r, &row[r])) {
-			return false;
-		}
-	}
-	for (uint8_t l = 0; l < 3u; l++) {
-		lv[l] = b->low[l];
-	}
-	uint8_t r = 0;	// 25 W between the two rows around it (row 0 below it on every radio measured)
-	while (r + 2u < MD9600_FACTORY_PA_ROWS && b->row_dw[r + 1u] < b->mid_dw) {
-		r++;
-	}
-	int32_t span = (int32_t)b->row_dw[r + 1u] - (int32_t)b->row_dw[r];
-	lv[3] = (uint16_t)(row[r] + ((int32_t)row[r + 1u] - row[r]) * ((int32_t)b->mid_dw - b->row_dw[r]) / span);
-	// The top level follows the radio's own top row (the rows differ between radios), up to the most drive we give the
-	// PA: the output is flat well before it (2250 gave 47.1 W), so a row past it gets the most and still transmits
-	uint32_t top = (uint32_t)row[MD9600_FACTORY_PA_ROWS - 1u] + b->top_step;
-	lv[4] = (uint16_t)(top > MD9600_APC_MAX ? MD9600_APC_MAX : top);
-	// A radio whose rows don't fit the measured shape (a level not over the one below) transmits on no level rather
-	// than on a wrong one
-	for (uint8_t l = 1; l < MD9600_POWER_LEVELS; l++) {
-		if (lv[l] <= lv[l - 1u]) {
-			return false;
-		}
-	}
-	*dac = lv[power];
-	return true;
+        uint8_t band = band_of_hz(hz);
+        if (power >= MD9600_POWER_LEVELS || !pa_ok(band)) {
+                return false;
+        }
+        *dac = pa_band[band].levels[power];
+        return true;
 }
 
 uint16_t md9600_cal_apc_floor(uint8_t band)
