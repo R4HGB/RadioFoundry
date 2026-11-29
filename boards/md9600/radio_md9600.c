@@ -898,6 +898,7 @@ const hal_radio_t md9600_radio = {
 	.status = status,
 	.audio = audio,
 	.rx_sleep = rx_sleep,
+    .mic_gain = md9600_c6000_mic_gain,
 #if CONFIG_REF_TRIM
 	.ref_trim = ref_trim,
 #endif
