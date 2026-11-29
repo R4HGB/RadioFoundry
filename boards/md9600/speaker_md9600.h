@@ -24,7 +24,8 @@ static inline md9600_speaker_t md9600_speaker_lines(bool fm, bool pcm, bool dmr,
 {
 	md9600_speaker_t s;
 	bool fm_on = fm && !dmr && !pcm;
-	s.af_mute = !(fm_on || pcm || warm);
+	(void)warm;
+    s.af_mute = false;
 	s.fm_pass = fm_on;
 	s.af_vhf = vhf;
 	s.codec_out = pcm;
