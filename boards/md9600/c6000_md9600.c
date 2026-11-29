@@ -71,7 +71,7 @@ void md9600_c6000_mic_gain(int8_t db)
 static uint8_t calc_mic_gain(uint8_t base)
 {
         int v = (int)base + (int)mic_offset_db;
-        return (uint8_t)(v < 0 ? 0 : v > 31 ? 31 : v);
+        return (uint8_t)(v < 0 ? 0 : v > 15 ? 15 : v);
 }
 // The configuration port on PE2-PE5 and the voice port on SPI1 (PB3-PB5, chip select PD7): mode 2 at PCLK2 / 16 =
 // 4.5 MHz, the other HR_C6000 radios' rate (unverified on this radio)
