@@ -211,15 +211,15 @@ void md9600_c6000_fm_tx(uint32_t hz, bool wide)
 	if (!md9600_cal_ref_tune(band == MD9600_UHF, &off)) {
 		off = 0;
 	}
-	hrc6000_fm_tx_t cfg = {
-		.uhf = band == MD9600_UHF,
-		.wide = wide,
-		.tone = HRC6000_TONE_NONE,
-		.mod2 = cal_gain(CAL_FM_I_UHF, CAL_FM_I_VHF, hz),
-		.mod1 = cal_gain(CAL_FM_Q_UHF, CAL_FM_Q_VHF, hz),
-		.ref_offset = off,
-		cal_gain(CAL_DMR_Q_UHF, CAL_DMR_Q_VHF, hz), calc_mic_gain(DMR_MIC_GAIN)));
-	};
+     hrc6000_fm_tx_t cfg = {
+             .uhf = band == MD9600_UHF,
+             .wide = wide,
+             .tone = HRC6000_TONE_NONE,
+             .mod2 = cal_gain(CAL_FM_I_UHF, CAL_FM_I_VHF, hz),
+             .mod1 = cal_gain(CAL_FM_Q_UHF, CAL_FM_Q_VHF, hz),
+             .ref_offset = off,
+             .mic_gain = calc_mic_gain(FM_MIC_GAIN),
+     };
 	fm_tx = true;
 #if MD9600_TX_SIG
 	tx_sig_dev = hrc6000_fm_deviation(cfg.uhf, wide).dtmf;
@@ -480,7 +480,7 @@ void md9600_c6000_mode(bool dmr, uint32_t hz)
 #if CONFIG_DMR
 		count(hrc6000_rx_iq_swap(&modem, iq_swap(hz), false));
 		count(hrc6000_dmr_enter(&modem, cal_gain(CAL_DMR_I_UHF, CAL_DMR_I_VHF, hz),
-					cal_gain(CAL_DMR_Q_UHF, CAL_DMR_Q_VHF, hz), DMR_MIC_GAIN));
+              cal_gain(CAL_DMR_Q_UHF, CAL_DMR_Q_VHF, hz), calc_mic_gain(DMR_MIC_GAIN)));
 #endif
 		ref_offset(hz);
 		tuned_hz = hz;
