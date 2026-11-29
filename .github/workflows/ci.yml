@@ -185,4 +185,4 @@ jobs:
          build/ci/*.log
          build/ci/*.bin
          build/**/*.bin
-       if-no-files-found: ignore       
+       if-no-files-found: ignore
