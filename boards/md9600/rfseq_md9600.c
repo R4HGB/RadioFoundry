@@ -653,7 +653,7 @@ md9600_if_t md9600_rf_if_detect(const md9600_rf_ops_t *o)
 // hardware-md9600.md 5.7: dBm = floor + raw8 / 2 (V4A / V5: / 1.95), raw8 = the 12-bit average >> 4. A fit, unverified
 #define RSSI_FLOOR_V		(-135)
 #define RSSI_FLOOR_U		(-145)
-#define RSSI_FLOOR_V5		(-155)
+#define RSSI_FLOOR_V5		(-145)
 
 int16_t md9600_rf_rssi_dbm(md9600_rev_t rev, uint8_t band, uint16_t raw12)
 {
