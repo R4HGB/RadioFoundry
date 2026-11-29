@@ -8034,7 +8034,7 @@ static void settings_to_radio(const settings_t *st, radio_settings_t *s)
 	s->scan_resume = st->rs_scan_resume;
 	s->scan_hold_s = st->rs_scan_hold_s;
 	s->scan_delay_ms = st->rs_scan_delay_ms;
-	s->scan_dwell_ms = st->rs_scan_dwell_ms;
+	s->scan_dwell_ms = RADIO_SCAN_DWELL_MS;
 	s->beep_level = st->rs_beep_level;
 	s->vox = st->rs_vox;
 	s->vox_level = st->rs_vox_level;
