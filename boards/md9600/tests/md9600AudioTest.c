@@ -11,34 +11,34 @@ static int failures;
 
 int main(void)
 {
-	for (int i = 0; i < 32; i++) {
-		bool fm = i & 1, pcm = i & 2, dmr = i & 4, vhf = i & 8, warm = i & 16;
-		md9600_speaker_t s = md9600_speaker_lines(fm, pcm, dmr, vhf, warm);
-		// The band line always follows the receiver
-		CHECK(s.af_vhf == vhf);
-		// The codec drives the line out exactly while PCM plays
-		CHECK(s.codec_out == pcm);
-		// FM audio only for an open squelch in FM with no PCM playing: never mixed with a beep or DMR voice
-		CHECK(s.fm_pass == (fm && !pcm && !dmr));
-		// The amplifier is on exactly when something plays or it is held warm; warm lets no source through
-		CHECK(s.af_mute == !(s.fm_pass || pcm || warm));
-	}
-	// The cases by name
-	md9600_speaker_t s = md9600_speaker_lines(false, false, false, false, false);
-	CHECK(s.af_mute && !s.fm_pass && !s.codec_out);			// idle: muted
-	s = md9600_speaker_lines(true, false, false, true, false);
-	CHECK(!s.af_mute && s.fm_pass && !s.codec_out && s.af_vhf);	// FM receive on VHF
-	s = md9600_speaker_lines(true, true, false, false, false);
-	CHECK(!s.af_mute && !s.fm_pass && s.codec_out);			// a beep over FM: FM held back
-	s = md9600_speaker_lines(true, false, true, false, false);
-	CHECK(s.af_mute && !s.fm_pass);					// DMR: the squelch alone plays nothing
-	s = md9600_speaker_lines(false, true, true, false, false);
-	CHECK(!s.af_mute && !s.fm_pass && s.codec_out);			// DMR voice
-	s = md9600_speaker_lines(false, false, false, false, true);
-	CHECK(!s.af_mute && !s.fm_pass && !s.codec_out);		// held warm: amplifier on, nothing through
-	s = md9600_speaker_lines(true, false, true, false, true);
-	CHECK(!s.af_mute && !s.fm_pass);					// warm in DMR: still no FM noise
+        for (int i = 0; i < 32; i++) {
+                bool fm = i & 1, pcm = i & 2, dmr = i & 4, vhf = i & 8, warm = i & 16;
+                md9600_speaker_t s = md9600_speaker_lines(fm, pcm, dmr, vhf, warm);
+                // The band line always follows the receiver
+                CHECK(s.af_vhf == vhf);
+                // The codec drives the line out exactly while PCM plays
+                CHECK(s.codec_out == pcm);
+                // FM audio only for an open squelch in FM with no PCM playing: never mixed with a beep or DMR voice
+                CHECK(s.fm_pass == (fm && !pcm && !dmr));
+                // Amplifier stays unmuted to eliminate the 30 s shutdown click
+                CHECK(!s.af_mute);
+        }
+        // The cases by name
+        md9600_speaker_t s = md9600_speaker_lines(false, false, false, false, false);
+        CHECK(!s.af_mute && !s.fm_pass && !s.codec_out);                // idle: amplifier stays ready, sources off
+        s = md9600_speaker_lines(true, false, false, true, false);
+        CHECK(!s.af_mute && s.fm_pass && !s.codec_out && s.af_vhf);     // FM receive on VHF
+        s = md9600_speaker_lines(true, true, false, false, false);
+        CHECK(!s.af_mute && !s.fm_pass && s.codec_out);                 // a beep over FM: FM held back
+        s = md9600_speaker_lines(true, false, true, false, false);
+        CHECK(!s.af_mute && !s.fm_pass);                                // DMR: the squelch alone plays nothing
+        s = md9600_speaker_lines(false, true, true, false, false);
+        CHECK(!s.af_mute && !s.fm_pass && s.codec_out);                 // DMR voice
+        s = md9600_speaker_lines(false, false, false, false, true);
+        CHECK(!s.af_mute && !s.fm_pass && !s.codec_out);                // held warm: amplifier on, nothing through
+        s = md9600_speaker_lines(true, false, true, false, true);
+        CHECK(!s.af_mute && !s.fm_pass);                                // warm in DMR: still no FM noise
 
-	printf("md9600AudioTest: %s (%d failures)\n", failures ? "FAILED" : "passed", failures);
-	return failures ? 1 : 0;
+        printf("md9600AudioTest: %s (%d failures)\n", failures ? "FAILED" : "passed", failures);
+        return failures ? 1 : 0;
 }
