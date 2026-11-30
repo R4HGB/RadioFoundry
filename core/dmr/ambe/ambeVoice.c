@@ -333,8 +333,15 @@ static void decode(const uint8_t bits[VOCODER_BITS], int16_t *spk)
 		voc->reset();
 	}
 	voc->decode(bits, spk);
+	for (int i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+		int32_t v = (int32_t)spk[i] * 2;
+		if (v > 32767)
+			v = 32767;
+		else if (v < -32767)
+			v = -32767;
+		spk[i] = (int16_t)v;
+	}
 }
-
 static void conceal(int16_t *spk)
 {
 	if (have_last && cb_bad_run < AMBE_VOICE_REPEAT && voc_ok()) {
