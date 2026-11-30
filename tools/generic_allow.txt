@@ -143,3 +143,4 @@ site/tests/stocklayouts.test.mjs a build named by its stock file in a comment
 
 # One section of a generic doc that names radios on purpose (owner-approved): path#anchor, that section only.
 docs/spec/sfr.md#6-known-issues-by-radio the per-radio known issues of the experimental standalone SFR
+.github/workflows/ci.yml: build only md9600 in fork CI
