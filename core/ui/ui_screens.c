@@ -2169,14 +2169,14 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
      sb_chr(&b, '%');
      int hy = L->hint_y - 4;
      gfx_hline(0, hy, w, ui_col.line);
-    	int len = 0;
+    int len = 0;
 	while (buf[len])
-		len++;
+	len++;
 	int step = L->small->w + 1;
 	int x = (w - (len * step)) / 2;
 	if (x < 0)
-		x = 0;
-		for (int k = 0; k < len; k++) {
+			x = 0;
+	for (int k = 0; k < len; k++) {
 		char ch[2];
 		ch[0] = buf[k];
 		ch[1] = '\0';
