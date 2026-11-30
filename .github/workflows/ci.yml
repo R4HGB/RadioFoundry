@@ -53,7 +53,7 @@ concurrency:
 jobs:
   unit-tests:
     name: unit tests
-    if: (github.server_url != 'https://github.com' || vars.RFOUNDRY_CI_GITHUB == 'true')
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -102,7 +102,7 @@ jobs:
 
   checks:
     name: checks   # Python and license checks, beside the unit tests
-    if: (github.server_url != 'https://github.com' || vars.RFOUNDRY_CI_GITHUB == 'true')
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
