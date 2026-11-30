@@ -13,6 +13,7 @@
 #include "config.h"
 #include "codeplug/codeplug_modes.h"	// channel kinds: the mode word
 #if CONFIG_DMR_TRUNK
+#include "dmr/ambe/ambeVoice.h"
 #include "dmr/trunk/t3_ms.h"	// the engine's states, for the trunked status words
 #endif
 
@@ -2141,17 +2142,36 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 		gfx_text(L->small, w - tw, y, buf, ui_col.fg);
 		draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, dbm);
 	}
-			sb_init(&b, buf, sizeof buf);
-	sb_u32(&b, v->ch.rx_hz / 1000000u, 1);
-	sb_chr(&b, '.');
-	sb_u32(&b, (v->ch.rx_hz % 1000000u) / 1000u, 3);
-	sb_str(&b, " CC");
-	sb_u32(&b, d->rx_cc ? d->rx_cc : d->cc, 1);
-	int hy = L->hint_y - 4;
-	gfx_hline(0, hy, w, ui_col.line);
-	int tw = gfx_text_width(L->small, buf) + 1;
-	gfx_text(L->small, (w - tw) / 2, hy + 2, buf, ui_col.fg);
-	gfx_text(L->small, (w - tw) / 2 + 1, hy + 2, buf, ui_col.fg);
+	     static uint32_t base_calls, base_src, base_in, base_err;
+     ambe_voice_stats_t vs;
+     ambeVoiceGetStats(&vs);
+     if (vs.rx_calls != base_calls || d->call.src != base_src || vs.rx_in < base_in) {
+             base_calls = vs.rx_calls;
+             base_src = d->call.src;
+             base_in = vs.rx_in;
+             base_err = vs.rx_bit_errors;
+     }
+     uint32_t din = vs.rx_in - base_in;
+     uint32_t derr = vs.rx_bit_errors - base_err;
+     uint32_t ber10 = din ? (derr * 1000u) / (din * 72u) : 0u;
+     if (ber10 > 999u)
+             ber10 = 999u;
+     sb_init(&b, buf, sizeof buf);
+     sb_u32(&b, v->ch.rx_hz / 1000000u, 1);
+     sb_chr(&b, '.');
+     sb_u32(&b, (v->ch.rx_hz % 1000000u) / 1000u, 3);
+     sb_str(&b, " CC");
+     sb_u32(&b, d->rx_cc ? d->rx_cc : d->cc, 1);
+     sb_str(&b, " B");
+     sb_u32(&b, ber10 / 10u, 1);
+     sb_chr(&b, '.');
+     sb_u32(&b, ber10 % 10u, 1);
+     sb_chr(&b, '%');
+     int hy = L->hint_y - 4;
+     gfx_hline(0, hy, w, ui_col.line);
+     int tw = gfx_text_width(L->small, buf) + 1;
+     gfx_text(L->small, (w - tw) / 2, hy + 2, buf, ui_col.fg);
+     gfx_text(L->small, (w - tw) / 2 + 1, hy + 2, buf, ui_col.fg);
 }
 #endif
 
