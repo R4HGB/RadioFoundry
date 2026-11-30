@@ -2147,9 +2147,11 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 	sb_u32(&b, (v->ch.rx_hz % 1000000u) / 1000u, 3);
 	sb_str(&b, " CC");
 	sb_u32(&b, d->rx_cc ? d->rx_cc : d->cc, 1);
-	ui_draw_hint("", false);
-	int tw = gfx_text_width(L->small, buf);
-	gfx_text(L->small, (w - tw) / 2, L->hint_y - 2, buf, ui_col.fg);
+	int hy = L->hint_y - 4;
+	gfx_hline(0, hy, w, ui_col.line);
+	int tw = gfx_text_width(L->medium, buf);
+	gfx_text(L->medium, (w - tw) / 2, hy + 2, buf, ui_col.fg);
+
 
 }
 #endif
