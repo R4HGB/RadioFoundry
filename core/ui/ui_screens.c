@@ -2175,7 +2175,9 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 	if (x < 0)
 		x = 0;
 	for (int i = 0; i < n; i++) {
-		char ch[2] = { buf[i], '\0' };
+		char ch[2];
+		ch[0] = buf[i];
+		ch[1] = '\0';
 		gfx_text(L->small, x, hy + 2, ch, ui_col.fg);
 		gfx_text(L->small, x + 1, hy + 2, ch, ui_col.fg);
 		x += step;
