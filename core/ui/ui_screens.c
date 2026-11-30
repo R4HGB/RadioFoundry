@@ -2176,7 +2176,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 	int x = (w - (len * step)) / 2;
 	if (x < 0)
 		x = 0;
-	for (int k = 0; k < len; k++) {
+		for (int k = 0; k < len; k++) {
 		char ch[2];
 		ch[0] = buf[k];
 		ch[1] = '\0';
@@ -2184,10 +2184,11 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 		gfx_text(L->small, x + 1, hy + 2, ch, ui_col.fg);
 		x += step;
 	}
-
+}
 #endif
 
 #if CONFIG_AIR
+
 // A P25 or NXDN call coming in (air_call): whether one is heard now, and its fields
 typedef struct {
 	bool played, enc, unit;
