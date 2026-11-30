@@ -2169,10 +2169,17 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
      sb_chr(&b, '%');
      int hy = L->hint_y - 4;
      gfx_hline(0, hy, w, ui_col.line);
-     int tw = gfx_text_width(L->small, buf) + 1;
-     gfx_text(L->small, (w - tw) / 2, hy + 2, buf, ui_col.fg);
-     gfx_text(L->small, (w - tw) / 2 + 1, hy + 2, buf, ui_col.fg);
-}
+    int n = (int)strlen(buf);
+	int step = L->small->w + 1;
+	int x = (w - (n * step)) / 2;
+	if (x < 0)
+		x = 0;
+	for (int i = 0; i < n; i++) {
+		char ch[2] = { buf[i], '\0' };
+		gfx_text(L->small, x, hy + 2, ch, ui_col.fg);
+		gfx_text(L->small, x + 1, hy + 2, ch, ui_col.fg);
+		x += step;
+	}
 #endif
 
 #if CONFIG_AIR
