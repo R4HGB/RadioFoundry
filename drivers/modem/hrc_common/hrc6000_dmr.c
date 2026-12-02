@@ -1416,7 +1416,7 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 		bool two = (ts == 1 || ts == 2) && slot_lc_live(e, 2 - ts);
 		bool looking = !e->lc_given || (two && !slot_lc_open(e, ts - 1));
 		bool counted = e->voice_since_start > STALE_LC_VOICE;
-		if (s->voice_index == 5) {	// the embedded LC of B-E is assembled by F
+			if (s->voice_index == 5) { // the embedded LC of B-E is assembled by F
 			bool changed = lc_read(e, b->lc);
 			bool mine = lc_slot_ok(e, ts, b->lc, s->crc_ok);
 			b->lc_valid = s->crc_ok && (changed || counted) && mine;
@@ -1431,24 +1431,25 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 				e->st.lc_f_crc += res == 'c';
 				lc_note(e, 'F', res, lc_src(b->lc));
 			}
-		} else if (s->voice_index == 0 && looking && !e->lc_kept) {
-			// No LC yet: the last superframe's may have reached page 2 only after its F was read. Unchanged, it is
-			// this call's own once a whole superframe of this reception closed with a good F: the same talker
-			// again (HIL 2026-11-14: held back to the second F, a late entry played 8 bursts instead of 12)
+		} else if (s->voice_index == 0 && !e->lc_kept) {
 			bool changed = lc_read(e, b->lc);
 			bool mine = lc_slot_ok(e, ts, b->lc, false);
-			bool same = counted && (two || e->f_whole);
-			b->lc_valid = (changed || same) && !e->f_crc_bad && mine;
-			e->st.lc_a_new += b->lc_valid;
-			e->st.lc_other_slot += (changed || same) && !e->f_crc_bad && !mine;
-			lc_note(e, 'A', !mine ? 'o' : b->lc_valid ? (changed ? 'n' : 'v') : !changed ? 's' : 'c', lc_src(b->lc));
-			e->f_crc_bad = false;
-			e->f_whole = false;
+			if (looking) {
+				bool same = counted && (two || e->f_whole);
+				b->lc_valid = (changed || same) && !e->f_crc_bad && mine;
+				e->st.lc_a_new += b->lc_valid;
+				e->st.lc_other_slot += (changed || same) && !e->f_crc_bad && !mine;
+				lc_note(e, 'A', !mine ? 'o' : b->lc_valid ? (changed ? 'n' : 'v') : !changed ? 's' : 'c', lc_src(b->lc));
+				e->f_crc_bad = false;
+				e->f_whole = false;
+			} else if (changed && !e->f_crc_bad && !lc_is_voice(b->lc) && mine) {
+				b->lc_valid = true;
+			}
 		}
 		if (!b->lc_valid && e->lc_kept && !e->lc_given) {
 			e->lc_kept = false;
 			if (lc_slot_ok(e, ts, e->lc_keep, false)) {
-				memcpy(b->lc, e->lc_keep, sizeof(b->lc));	// seen at F's repeat or the post-access interrupt
+				memcpy(b->lc, e->lc_keep, sizeof(b->lc)); // seen at F's repeat or the post-access interrupt
 				b->lc_valid = true;
 				e->st.lc_kept++;
 			} else {
@@ -1456,9 +1457,11 @@ static void take(hrc6000_dmr_t *e, const hrc6000_rx_status_t *s, const dmr_burst
 			}
 		}
 		if (b->lc_valid) {
+			memcpy(e->stale_lc, b->lc, sizeof(e->stale_lc));
 			e->lc_given = true;
 			e->lc_kept = false;
 		}
+
 		if (b->lc_valid && lc_is_voice(b->lc)) {
 			lc_slot_set(e, ts, b->lc, true);
 		} else if ((ts == 1 || ts == 2) && slot_lc_open(e, ts - 1)) {
