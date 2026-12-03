@@ -189,7 +189,7 @@ static struct
 #else
 #define SMS_L4_MAX				DMR_ETSI_TEXT_UDP_MAX
 #endif
-RFOUNDRY_CPU_RAM static uint8_t smsL4[SMS_L4_MAX];	// a confirmed text's datagram (ETSI IP or TMS), for its retries
+static uint8_t smsL4[SMS_L4_MAX];	// a confirmed text's datagram (ETSI IP or TMS), for its retries
 #if CONFIG_DMR_TMS
 static uint8_t tmsAckL4[DMR_TMS_ACK_UDP_MAX];		// a confirmed TMS ACK's datagram
 #endif

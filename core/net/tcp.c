@@ -60,7 +60,7 @@ typedef struct {
 	uint8_t txbuf[TCP_TXBUF];
 } conn_t;
 
-static RFOUNDRY_CPU_RAM conn_t conns[TCP_CONNS];
+static conn_t conns[TCP_CONNS];
 static struct {
 	uint16_t port;
 	const tcp_app_t *app;
